@@ -1,3 +1,4 @@
+import { inspectMarkup } from '../../frontend/tools/markup.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -43,59 +44,14 @@ const generated = spawnSync(
 );
 if (generated.status !== 0)
   errors.push(generated.stderr.trim() || 'Generated JSON catalogues are stale');
-function inspectVisibleExpression(node, file) {
-  if (!node) return;
-  if (node.type === 'Literal' && typeof node.value === 'string') {
-    if (/[a-zA-Z]/.test(node.value) && !['JavaScript', 'JSON', 'Shell'].includes(node.value))
-      errors.push(`${file}: untranslated expression at ${node.start}`);
-  } else if (node.type === 'ConditionalExpression') {
-    inspectVisibleExpression(node.consequent, file);
-    inspectVisibleExpression(node.alternate, file);
-  } else if (node.type === 'LogicalExpression') {
-    inspectVisibleExpression(node.left, file);
-    inspectVisibleExpression(node.right, file);
-  } else if (node.type === 'TemplateLiteral') {
-    for (const part of node.quasis)
-      if (/[a-zA-Z]/.test(part.value.cooked ?? ''))
-        errors.push(`${file}: untranslated template text at ${part.start}`);
-  }
-}
-function walk(node, file) {
-  if (!node || typeof node !== 'object') return;
-  if (node.type.endsWith('Directive')) return;
-  if (node.type === 'ExpressionTag') inspectVisibleExpression(node.expression, file);
-  if (node.type === 'Text') {
-    if (/[a-zA-Z]/.test(node.data.trim()))
-      errors.push(`${file}: untranslated markup at ${node.start}`);
-    return;
-  }
-  if (node.type === 'Attribute') {
-    if (
-      ['aria-label', 'title', 'placeholder', 'label', 'alt'].includes(node.name) &&
-      Array.isArray(node.value)
-    ) {
-      for (const value of node.value) {
-        if (value.type === 'ExpressionTag') inspectVisibleExpression(value.expression, file);
-        if (value.type === 'Text' && /[a-zA-Z]/.test(value.data))
-          errors.push(`${file}: untranslated ${node.name} at ${value.start}`);
-      }
-    }
-    return;
-  }
-  for (const [key, value] of Object.entries(node)) {
-    if (['expression', 'test', 'context', 'index', 'key'].includes(key)) continue;
-    if (Array.isArray(value)) for (const child of value) walk(child, file);
-    else if (value && typeof value === 'object' && value.type) walk(value, file);
-  }
-}
 function inventory(directory) {
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
     const file = path.join(directory, entry.name);
     if (entry.isDirectory()) inventory(file);
-    else if (file.endsWith('.svelte')) {
+    else if (file.endsWith('.svelte') || file.endsWith('.vue')) {
       const source = fs.readFileSync(file, 'utf8');
       const relative = path.relative(root, file);
-      walk(parse(source, { modern: true }).fragment, relative);
+      errors.push(...inspectMarkup(source, relative));
       for (const match of source.matchAll(/\bt\(['"]([^'"]+)['"]/g))
         if (!messages.has(match[1])) errors.push(`${relative}: unknown message key ${match[1]}`);
     }

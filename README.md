@@ -2,7 +2,9 @@
 
 WebDeck turns a browser into a control deck for a Windows or Linux computer. This
 `2.1.0-rc1` prerelease rebuilds the application around typed actions, stable
-button and folder IDs, paired devices, revision-aware storage and a Svelte UI.
+button and folder IDs, paired devices and revision-aware storage. The Svelte deck
+loads Vue device pairing and permission forms on demand. Vize compiles the Vue
+components and WindRust generates the shared styles.
 
 ## Run from source
 
@@ -158,7 +160,8 @@ cargo run --locked --bin package -- --dev
 ```
 
 Install the component-check tool with `npm ci --prefix tools/component-check`
-before checking Svelte. Browser acceptance tests require a built `webdeck` binary,
+before checking Svelte. The frontend type check runs TypeScript and Vize.
+Browser acceptance tests require a built `webdeck` binary,
 a built frontend and Playwright Chromium. They use isolated data and fake effects.
 Development packages are labelled `-dev-portable.zip` and are not published by CI.
 

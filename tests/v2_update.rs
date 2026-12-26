@@ -268,14 +268,35 @@ fn portable_archive_upgrade_and_real_updater_rollback_preserve_user_data() {
 #[cfg_attr(target_os = "macos", ignore)]
 fn release_selection_uses_only_verified_newer_maintainer_v2_prereleases() {
     let platform = webdeck::update::package_platform();
-    let url=format!("https://github.com/nglmercer/WebDeck/releases/download/v2.0.0-alpha.2/WebDeck-2.0.0-alpha.2-{platform}-{}-portable.zip",std::env::consts::ARCH);
-    let release = serde_json::json!({"draft":false,"prerelease":true,"tag_name":"v2.0.0-alpha.2","assets":[{"browser_download_url":url,"digest":format!("sha256:{}","a".repeat(64))}]});
+    let current = semver::Version::parse(env!("CARGO_PKG_VERSION")).unwrap();
+    let next = format!("2.{}.{}-alpha.2", current.minor, current.patch + 1);
+    let fixture = |version: &str| {
+        let url = format!(
+            "https://github.com/nglmercer/WebDeck/releases/download/v{version}/WebDeck-{version}-{platform}-{}-portable.zip",
+            std::env::consts::ARCH
+        );
+        serde_json::json!({
+            "draft": false,
+            "prerelease": true,
+            "tag_name": format!("v{version}"),
+            "assets": [{"browser_download_url": url, "digest": format!("sha256:{}", "a".repeat(64))}]
+        })
+    };
+    let release = fixture(&next);
+    let url = release["assets"][0]["browser_download_url"]
+        .as_str()
+        .unwrap();
+    assert!(
+        webdeck::update::select_release(&[fixture(&current.to_string())])
+            .unwrap()
+            .is_none()
+    );
     assert_eq!(
         webdeck::update::select_release(std::slice::from_ref(&release))
             .unwrap()
-            .unwrap()
+            .expect("next patch prerelease should be selected")
             .version,
-        "2.0.0-alpha.2"
+        next
     );
     for (field, value) in [
         ("draft", serde_json::json!(true)),

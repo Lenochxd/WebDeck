@@ -12,12 +12,9 @@
   import { Session } from './lib/session.svelte';
   import { ButtonDraft } from './features/editor/button-draft.svelte';
   import Modal from './components/Modal.svelte';
-  import ButtonEditorDialog from './features/editor/ButtonEditorDialog.svelte';
   import DeckView from './features/deck/DeckView.svelte';
-  import SettingsView from './features/settings/SettingsView.svelte';
-  import PairingView from './features/pairing/PairingView.svelte';
+  import RemoteAccess from './features/pairing/RemoteAccess.svelte';
   import { ConnectionController } from './lib/connection.svelte';
-  import PermissionRequest from './features/connections/PermissionRequest.svelte';
   import { onDeviceEvent } from './lib/api/realtime';
   import PairingApprovals from './features/pairing/PairingApprovals.svelte';
   import Feedback from './components/Feedback.svelte';
@@ -282,12 +279,18 @@
     : undefined}
 >
   <Feedback bind:error bind:notice />
-  {#if session.pairing}<PairingView
-      guidePart={lessons.frame?.surface === 'pairing' ? lessons.frame.detail : undefined}
-      connect={async (token, remember) => {
-        setToken(token, remember);
-        await attempt(load);
-        return !session.pairing && !!session.deck;
+  {#if session.pairing}<RemoteAccess
+      translations={session.translations}
+      view={{
+        screen: 'pairing',
+        tutorial: $tutorialActive,
+        guidePart: lessons.frame?.surface === 'pairing' ? lessons.frame.detail : undefined,
+        help: () => void openLearning('pairing'),
+        connect: async (token, remember) => {
+          setToken(token, remember);
+          await attempt(load);
+          return !session.pairing && !!session.deck;
+        },
       }}
     />
   {:else if session.loading}<main aria-busy="true"><p>{t('deck.loadingWebdeck')}</p></main>
@@ -346,23 +349,29 @@
             add={(cell) => draft.create(cell)}
           />{/if}
       {:else if navigation.panel === 'settings' && session.editor}
-        <SettingsView
-          guidePart={lessons.frame?.surface === 'settings' ? lessons.frame.detail : undefined}
-          bind:activeTab={settingsTab}
-          assetUrls={session.assetUrls}
-          learn={() => void openLearning()}
-          {connectionRequest}
-          editor={session.editor}
-          catalog={session.catalog}
-          languages={session.languages}
-          bind:transport
-          {assets}
-          {attempt}
-          {persist}
-          back={() => navigate(navigation.active)}
-          reload={() => attempt(load)}
-          notify={(message) => (notice = message)}
-        />
+        {#await import('./features/settings/SettingsView.svelte')}
+          <p role="status">{t('deck.loadingWebdeck')}</p>
+        {:then { default: SettingsView }}
+          <SettingsView
+            guidePart={lessons.frame?.surface === 'settings' ? lessons.frame.detail : undefined}
+            bind:activeTab={settingsTab}
+            assetUrls={session.assetUrls}
+            learn={() => void openLearning()}
+            {connectionRequest}
+            editor={session.editor}
+            catalog={session.catalog}
+            languages={session.languages}
+            bind:transport
+            {assets}
+            {attempt}
+            {persist}
+            back={() => navigate(navigation.active)}
+            reload={() => attempt(load)}
+            notify={(message) => (notice = message)}
+          />
+        {:catch}
+          <p role="alert">{t(common.loadingFailedHelp)}</p>
+        {/await}
       {/if}
     </main>
   {:else}
@@ -396,10 +405,14 @@
     void attempt(load);
   }}
 >
-  {#if session.deck && !session.deck.can_edit}<PermissionRequest
-      capabilities={session.deck.capabilities}
-      {attempt}
-      authorizationChanged={() => void connection.refresh()}
+  {#if session.deck && !session.deck.can_edit}<RemoteAccess
+      translations={session.translations}
+      view={{
+        screen: 'permissions',
+        capabilities: [...session.deck.capabilities],
+        attempt,
+        authorizationChanged: () => void connection.refresh(),
+      }}
     />{/if}
 </DeckControls>
 {#if LearningView}<LearningView
@@ -420,48 +433,60 @@
       document.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
     }}
   />{/if}
-{#if lessons.button && layout}{#key lessons.frame?.flavor}<ButtonEditorDialog
-      bind:button={lessons.button}
-      bind:activeTab={lessons.tab}
-      tutorial={{
-        step: lessons.step,
-        detail: lessons.frame?.detail,
-        audio: lessons.audio,
-        images: tutorialImages,
-      }}
+{#if lessons.button && layout}{#key lessons.frame?.flavor}{#await import('./features/editor/ButtonEditorDialog.svelte')}
+      <p role="status">{t('deck.loadingWebdeck')}</p>
+    {:then { default: ButtonEditorDialog }}
+      <ButtonEditorDialog
+        bind:button={lessons.button}
+        bind:activeTab={lessons.tab}
+        tutorial={{
+          step: lessons.step,
+          detail: lessons.frame?.detail,
+          audio: lessons.audio,
+          images: tutorialImages,
+        }}
+        {layout}
+        catalog={session.catalog}
+        assetUrls={{ ...session.assetUrls, ...tutorialImages }}
+        refreshAssets={async () => {}}
+        moveButton={() => {}}
+        removeButton={() => {}}
+        duplicateButton={() => {}}
+        commitButton={() => {}}
+        {attempt}
+        close={() => {}}
+      />
+    {:catch}
+      <p role="alert">{t(common.loadingFailedHelp)}</p>
+    {/await}{/key}{/if}
+{#if draft.button && layout}
+  {#await import('./features/editor/ButtonEditorDialog.svelte')}
+    <p role="status">{t('deck.loadingWebdeck')}</p>
+  {:then { default: ButtonEditorDialog }}
+    <ButtonEditorDialog
+      bind:button={draft.button}
+      suspended={$tutorialActive}
       {layout}
       catalog={session.catalog}
-      assetUrls={{ ...session.assetUrls, ...tutorialImages }}
-      refreshAssets={async () => {}}
-      moveButton={() => {}}
-      removeButton={() => {}}
-      duplicateButton={() => {}}
-      commitButton={() => {}}
+      assetUrls={session.assetUrls}
+      refreshAssets={(id) => session.refreshAsset(id)}
+      moveButton={(delta) => draft.move(delta)}
+      protectedSettings={session.editor?.isSettingsButton(draft.button.id) ?? false}
+      removeButton={() => draft.remove()}
+      duplicateButton={() => {
+        draft.duplicate();
+        void attempt(assets);
+      }}
+      commitButton={() => {
+        draft.commit();
+        void attempt(assets);
+      }}
       {attempt}
-      close={() => {}}
-    />{/key}{/if}
-{#if draft.button && layout}
-  <ButtonEditorDialog
-    bind:button={draft.button}
-    suspended={$tutorialActive}
-    {layout}
-    catalog={session.catalog}
-    assetUrls={session.assetUrls}
-    refreshAssets={(id) => session.refreshAsset(id)}
-    moveButton={(delta) => draft.move(delta)}
-    protectedSettings={session.editor?.isSettingsButton(draft.button.id) ?? false}
-    removeButton={() => draft.remove()}
-    duplicateButton={() => {
-      draft.duplicate();
-      void attempt(assets);
-    }}
-    commitButton={() => {
-      draft.commit();
-      void attempt(assets);
-    }}
-    {attempt}
-    close={closeButtonEditor}
-  />
+      close={closeButtonEditor}
+    />
+  {:catch}
+    <p role="alert">{t(common.loadingFailedHelp)}</p>
+  {/await}
 {/if}
 
 {#if discarding}

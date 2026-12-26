@@ -1192,7 +1192,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d045de693cb712d0b22c6a64be5b953f67b3ce00ab5ad3dd5d8b441886ab8e1a"
 dependencies = [
  "quote",
- "syn 3.0.6",
+ "syn 2.0.119",
 ]
 
 [[package]]
@@ -1698,6 +1698,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d9c4f5dac5e15c24eb999c26181a6ca40b39fe946cbe4c263c7209467bc83af2"
 
 [[package]]
+name = "foldhash"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
+
+[[package]]
 name = "foreign-types"
 version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2189,7 +2195,7 @@ version = "0.15.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9229cfe53dfd69f0609a49f65461bd93001ea1ef889cd5529dd176593f5338a1"
 dependencies = [
- "foldhash",
+ "foldhash 0.1.5",
 ]
 
 [[package]]
@@ -5298,10 +5304,11 @@ dependencies = [
 
 [[package]]
 name = "serde_json"
-version = "1.0.151"
+version = "1.0.157"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c841b55ecdae098c80dcae9cf767f6f8a0c2cdb3416bbef72181df4d0fe73f14"
+checksum = "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
 dependencies = [
+ "foldhash 0.2.0",
  "indexmap",
  "itoa",
  "memchr",
@@ -6404,117 +6411,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3a3b425286980a367278453f3b6d28cdcb134b574e5a35824a6ff5eebad50bb6"
 
 [[package]]
-name = "utilitycss-compiler"
-version = "0.1.0"
-source = "git+https://github.com/nglmercer/tailwind-rs?rev=b9fe098187e6caa590a4b945eeabca39a4d4c625#b9fe098187e6caa590a4b945eeabca39a4d4c625"
-dependencies = [
- "serde",
- "serde_json",
- "utilitycss-css-ir",
- "utilitycss-diagnostics",
- "utilitycss-scanner",
- "utilitycss-span",
- "utilitycss-syntax",
- "utilitycss-theme",
- "utilitycss-utilities",
- "utilitycss-variants",
-]
-
-[[package]]
-name = "utilitycss-css-ir"
-version = "0.1.0"
-source = "git+https://github.com/nglmercer/tailwind-rs?rev=b9fe098187e6caa590a4b945eeabca39a4d4c625#b9fe098187e6caa590a4b945eeabca39a4d4c625"
-dependencies = [
- "cssparser",
- "serde",
-]
-
-[[package]]
-name = "utilitycss-diagnostics"
-version = "0.1.0"
-source = "git+https://github.com/nglmercer/tailwind-rs?rev=b9fe098187e6caa590a4b945eeabca39a4d4c625#b9fe098187e6caa590a4b945eeabca39a4d4c625"
-dependencies = [
- "serde",
- "utilitycss-span",
-]
-
-[[package]]
-name = "utilitycss-scanner"
-version = "0.1.0"
-source = "git+https://github.com/nglmercer/tailwind-rs?rev=b9fe098187e6caa590a4b945eeabca39a4d4c625#b9fe098187e6caa590a4b945eeabca39a4d4c625"
-dependencies = [
- "utilitycss-span",
-]
-
-[[package]]
-name = "utilitycss-span"
-version = "0.1.0"
-source = "git+https://github.com/nglmercer/tailwind-rs?rev=b9fe098187e6caa590a4b945eeabca39a4d4c625#b9fe098187e6caa590a4b945eeabca39a4d4c625"
-dependencies = [
- "serde",
-]
-
-[[package]]
-name = "utilitycss-stylesheet"
-version = "0.1.0"
-source = "git+https://github.com/nglmercer/tailwind-rs?rev=b9fe098187e6caa590a4b945eeabca39a4d4c625#b9fe098187e6caa590a4b945eeabca39a4d4c625"
-dependencies = [
- "cssparser",
- "utilitycss-compiler",
- "utilitycss-css-ir",
- "utilitycss-diagnostics",
- "utilitycss-span",
- "utilitycss-syntax",
- "utilitycss-utilities",
- "utilitycss-variants",
-]
-
-[[package]]
-name = "utilitycss-syntax"
-version = "0.1.0"
-source = "git+https://github.com/nglmercer/tailwind-rs?rev=b9fe098187e6caa590a4b945eeabca39a4d4c625#b9fe098187e6caa590a4b945eeabca39a4d4c625"
-dependencies = [
- "serde",
- "utilitycss-diagnostics",
- "utilitycss-span",
-]
-
-[[package]]
-name = "utilitycss-theme"
-version = "0.1.0"
-source = "git+https://github.com/nglmercer/tailwind-rs?rev=b9fe098187e6caa590a4b945eeabca39a4d4c625#b9fe098187e6caa590a4b945eeabca39a4d4c625"
-dependencies = [
- "serde",
-]
-
-[[package]]
-name = "utilitycss-utilities"
-version = "0.1.0"
-source = "git+https://github.com/nglmercer/tailwind-rs?rev=b9fe098187e6caa590a4b945eeabca39a4d4c625#b9fe098187e6caa590a4b945eeabca39a4d4c625"
-dependencies = [
- "cssparser",
- "serde",
- "utilitycss-css-ir",
- "utilitycss-diagnostics",
- "utilitycss-span",
- "utilitycss-syntax",
- "utilitycss-theme",
-]
-
-[[package]]
-name = "utilitycss-variants"
-version = "0.1.0"
-source = "git+https://github.com/nglmercer/tailwind-rs?rev=b9fe098187e6caa590a4b945eeabca39a4d4c625#b9fe098187e6caa590a4b945eeabca39a4d4c625"
-dependencies = [
- "serde",
- "utilitycss-css-ir",
- "utilitycss-diagnostics",
- "utilitycss-span",
- "utilitycss-syntax",
- "utilitycss-theme",
-]
-
-[[package]]
 name = "uuid"
 version = "1.26.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6934,10 +6830,10 @@ dependencies = [
 name = "webdeck-utilitycss"
 version = "0.1.0"
 dependencies = [
- "utilitycss-compiler",
- "utilitycss-diagnostics",
- "utilitycss-span",
- "utilitycss-stylesheet",
+ "windrust-compiler",
+ "windrust-diagnostics",
+ "windrust-span",
+ "windrust-stylesheet",
 ]
 
 [[package]]
@@ -7478,6 +7374,117 @@ name = "windows_x86_64_msvc"
 version = "0.52.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
+
+[[package]]
+name = "windrust-compiler"
+version = "0.2.0"
+source = "git+https://github.com/RemakeLive/windrust?rev=11c119044192029afda1bf6b42b9112d6fda2c95#11c119044192029afda1bf6b42b9112d6fda2c95"
+dependencies = [
+ "serde",
+ "serde_json",
+ "windrust-css-ir",
+ "windrust-diagnostics",
+ "windrust-scanner",
+ "windrust-span",
+ "windrust-syntax",
+ "windrust-theme",
+ "windrust-utilities",
+ "windrust-variants",
+]
+
+[[package]]
+name = "windrust-css-ir"
+version = "0.2.0"
+source = "git+https://github.com/RemakeLive/windrust?rev=11c119044192029afda1bf6b42b9112d6fda2c95#11c119044192029afda1bf6b42b9112d6fda2c95"
+dependencies = [
+ "cssparser",
+ "serde",
+]
+
+[[package]]
+name = "windrust-diagnostics"
+version = "0.2.0"
+source = "git+https://github.com/RemakeLive/windrust?rev=11c119044192029afda1bf6b42b9112d6fda2c95#11c119044192029afda1bf6b42b9112d6fda2c95"
+dependencies = [
+ "serde",
+ "windrust-span",
+]
+
+[[package]]
+name = "windrust-scanner"
+version = "0.2.0"
+source = "git+https://github.com/RemakeLive/windrust?rev=11c119044192029afda1bf6b42b9112d6fda2c95#11c119044192029afda1bf6b42b9112d6fda2c95"
+dependencies = [
+ "windrust-span",
+]
+
+[[package]]
+name = "windrust-span"
+version = "0.2.0"
+source = "git+https://github.com/RemakeLive/windrust?rev=11c119044192029afda1bf6b42b9112d6fda2c95#11c119044192029afda1bf6b42b9112d6fda2c95"
+dependencies = [
+ "serde",
+]
+
+[[package]]
+name = "windrust-stylesheet"
+version = "0.2.0"
+source = "git+https://github.com/RemakeLive/windrust?rev=11c119044192029afda1bf6b42b9112d6fda2c95#11c119044192029afda1bf6b42b9112d6fda2c95"
+dependencies = [
+ "cssparser",
+ "windrust-compiler",
+ "windrust-css-ir",
+ "windrust-diagnostics",
+ "windrust-span",
+ "windrust-syntax",
+ "windrust-utilities",
+ "windrust-variants",
+]
+
+[[package]]
+name = "windrust-syntax"
+version = "0.2.0"
+source = "git+https://github.com/RemakeLive/windrust?rev=11c119044192029afda1bf6b42b9112d6fda2c95#11c119044192029afda1bf6b42b9112d6fda2c95"
+dependencies = [
+ "serde",
+ "windrust-diagnostics",
+ "windrust-span",
+]
+
+[[package]]
+name = "windrust-theme"
+version = "0.2.0"
+source = "git+https://github.com/RemakeLive/windrust?rev=11c119044192029afda1bf6b42b9112d6fda2c95#11c119044192029afda1bf6b42b9112d6fda2c95"
+dependencies = [
+ "serde",
+]
+
+[[package]]
+name = "windrust-utilities"
+version = "0.2.0"
+source = "git+https://github.com/RemakeLive/windrust?rev=11c119044192029afda1bf6b42b9112d6fda2c95#11c119044192029afda1bf6b42b9112d6fda2c95"
+dependencies = [
+ "cssparser",
+ "serde",
+ "windrust-css-ir",
+ "windrust-diagnostics",
+ "windrust-span",
+ "windrust-syntax",
+ "windrust-theme",
+]
+
+[[package]]
+name = "windrust-variants"
+version = "0.2.0"
+source = "git+https://github.com/RemakeLive/windrust?rev=11c119044192029afda1bf6b42b9112d6fda2c95#11c119044192029afda1bf6b42b9112d6fda2c95"
+dependencies = [
+ "serde",
+ "windrust-css-ir",
+ "windrust-diagnostics",
+ "windrust-span",
+ "windrust-syntax",
+ "windrust-theme",
+]
 
 [[package]]
 name = "winnow"

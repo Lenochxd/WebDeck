@@ -7,7 +7,7 @@ description = "Build-time utility CSS compiler tool for WebDeck frontend surface
 publish = false
 
 [dependencies]
-utilitycss-compiler = { git = "https://github.com/nglmercer/tailwind-rs", rev = "b9fe098187e6caa590a4b945eeabca39a4d4c625" }
-utilitycss-diagnostics = { git = "https://github.com/nglmercer/tailwind-rs", rev = "b9fe098187e6caa590a4b945eeabca39a4d4c625" }
-utilitycss-span = { git = "https://github.com/nglmercer/tailwind-rs", rev = "b9fe098187e6caa590a4b945eeabca39a4d4c625" }
-utilitycss-stylesheet = { git = "https://github.com/nglmercer/tailwind-rs", rev = "b9fe098187e6caa590a4b945eeabca39a4d4c625" }
+windrust-compiler = { git = "https://github.com/RemakeLive/windrust", rev = "11c119044192029afda1bf6b42b9112d6fda2c95" }
+windrust-diagnostics = { git = "https://github.com/RemakeLive/windrust", rev = "11c119044192029afda1bf6b42b9112d6fda2c95" }
+windrust-span = { git = "https://github.com/RemakeLive/windrust", rev = "11c119044192029afda1bf6b42b9112d6fda2c95" }
+windrust-stylesheet = { git = "https://github.com/RemakeLive/windrust", rev = "11c119044192029afda1bf6b42b9112d6fda2c95" }

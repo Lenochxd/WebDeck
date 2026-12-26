@@ -5,16 +5,16 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "format": "prettier --write src locales",
+    "format": "prettier --write src locales tools",
     "build": "vite build",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && vize check \"src/**/*.vue\"",
     "knip": "knip",
-    "test": "vitest run && node --test ../tools/i18n/catalog.test.mjs",
+    "test": "vitest run && node --test ../tools/i18n/catalog.test.mjs tools/markup.test.mjs",
     "preview": "vite preview",
     "check:components": "node ../tools/component-check/node_modules/svelte-check/bin/svelte-check --workspace . --tsconfig ./tsconfig.json",
     "test:acceptance": "playwright test --config acceptance.config.ts",
     "check:contracts": "node ../tools/contracts/generate.mjs --check",
-    "format:check": "prettier --check src locales",
+    "format:check": "prettier --check src locales tools",
     "check:i18n": "node ../tools/validation/i18n.mjs",
     "check:budget": "node ../tools/validation/performance-budget.mjs",
     "demo:capture": "node ../tools/demo/capture.mjs",
@@ -28,13 +28,16 @@
     "@axe-core/playwright": "^4.13.0",
     "@playwright/test": "^1.63.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "@vizejs/vite-plugin": "0.928.0",
+    "@vue/compiler-dom": "3.5.48",
     "happy-dom": "20.14.5",
     "knip": "^6.38.0",
     "prettier": "^3.9.9",
     "prettier-plugin-svelte": "^4.1.1",
     "typescript": "7.0.2",
     "vite": "8.3.1",
-    "vitest": "5.0.2"
+    "vitest": "5.0.2",
+    "vize": "0.928.0"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.1",
@@ -44,8 +47,10 @@
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.43.15",
     "@lezer/highlight": "^1.2.5",
+    "@remakelive/ui": "https://github.com/RemakeLive/remake-ui/releases/download/v0.5.0-dev.8/remakelive-ui-0.5.0-dev.8.tgz",
     "driver.js": "1.4.0",
     "socket.io-client": "^4.8.4",
-    "svelte": "^5.57.1"
+    "svelte": "^5.57.1",
+    "vue": "3.5.48"
   }
 }

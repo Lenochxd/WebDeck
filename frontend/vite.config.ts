@@ -1,3 +1,4 @@
+import vize from '@vizejs/vite-plugin';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -54,6 +55,7 @@ export default defineConfig({
       },
     },
     svelte(),
+    vize(),
     {
       name: 'webdeck-contract-version',
       transformIndexHtml() {

@@ -164,7 +164,7 @@ pub(super) fn app_volume(app: &str, v: &VolumeChange, context: &Context) -> Resu
         Err(unsupported())
     }
 }
-pub(super) fn endpoint(_name: &str, _mic: bool, context: &Context) -> Result<Value> {
+pub(super) fn endpoint(name: &str, mic: bool, context: &Context) -> Result<Value> {
     context.check(Capability::Audio)?;
     #[cfg(target_os = "linux")]
     {
@@ -183,7 +183,7 @@ pub(super) fn endpoint(_name: &str, _mic: bool, context: &Context) -> Result<Val
             .as_array()
             .ok_or_else(Error::execution)?
             .iter()
-            .find(|d| d["name"] == _name || d["description"] == _name)
+            .find(|d| d["name"] == name || d["description"] == name)
             .and_then(|d| d["name"].as_str())
             .ok_or_else(Error::execution)?;
         return run_timeout(
@@ -200,7 +200,9 @@ pub(super) fn endpoint(_name: &str, _mic: bool, context: &Context) -> Result<Val
         );
     }
     #[cfg(windows)]
-    return windows_endpoint(_name, _mic);
+    return windows_endpoint(name, mic);
+    #[cfg(not(any(target_os = "linux", windows)))]
+    let _ = (name, mic);
     #[allow(unreachable_code)]
     Err(unsupported())
 }

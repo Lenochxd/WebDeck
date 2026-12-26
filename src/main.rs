@@ -46,6 +46,19 @@ struct TrayRequest {
     config: Arc<ConfigStore>,
 }
 
+impl TrayRequest {
+    fn run(self) -> Result<()> {
+        webdeck::desktop::run(
+            self.url,
+            self.qr_url,
+            self.network,
+            self.runtime,
+            self.shutdown,
+            self.config,
+        )
+    }
+}
+
 fn main() {
     let args = Args::parse();
     #[cfg(target_os = "macos")]
@@ -62,15 +75,9 @@ fn main() {
             webdeck::desktop::report_error("WebDeck backend stopped before the tray could start");
             std::process::exit(1);
         };
-        let result = webdeck::desktop::run(
-            request.url,
-            request.qr_url,
-            request.network,
-            request.runtime,
-            request.shutdown.clone(),
-            request.config,
-        );
-        request.shutdown.notify_waiters();
+        let shutdown = request.shutdown.clone();
+        let result = request.run();
+        shutdown.notify_waiters();
         if backend.join().is_err() {
             webdeck::desktop::report_error("WebDeck backend stopped unexpectedly");
             std::process::exit(1);
@@ -219,31 +226,21 @@ async fn start(
         return Err(webdeck::domain::Error::execution());
     }
     if !args.no_tray {
-        let notify = shutdown.clone();
-        let phone_network = network.clone();
-        let handle = tokio::runtime::Handle::current();
-        let tray_config = app.config.clone();
+        let request = TrayRequest {
+            url,
+            qr_url,
+            network: network.clone(),
+            runtime: tokio::runtime::Handle::current(),
+            shutdown: shutdown.clone(),
+            config: app.config.clone(),
+        };
         if let Some(sender) = tray_sender {
-            let _ = sender.send(TrayRequest {
-                url,
-                qr_url,
-                network: phone_network,
-                runtime: handle,
-                shutdown: notify,
-                config: tray_config,
-            });
+            let _ = sender.send(request);
         } else {
             std::thread::spawn(move || {
-                if let Err(e) = webdeck::desktop::run(
-                    url,
-                    qr_url,
-                    phone_network,
-                    handle,
-                    notify.clone(),
-                    tray_config,
-                ) {
+                if let Err(e) = request.run() {
                     webdeck::desktop::report_error(&format!("Tray: {e}"));
-                    notify.notify_waiters();
+                    shutdown.notify_waiters();
                 }
             });
         }

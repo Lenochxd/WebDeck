@@ -85,14 +85,14 @@
   const SHELL_CLASSES =
     'ml-auto mr-auto mb-10 mt-3 min-w-0 max-w-[1280px] max-[800px]:mb-6 max-[800px]:mt-0';
   const HEADER_CLASSES =
-    'sticky top-0 z-10 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-2.5 border-0 border-b border-solid border-[var(--border-subtle)] bg-[var(--canvas)] pb-5 pt-2 max-[800px]:gap-x-3 max-[800px]:gap-y-2 max-[800px]:pb-3';
+    'sticky top-0 z-10 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-2.5 border-0 border-b border-solid border-[var(--border-subtle)] bg-[var(--canvas)] pb-5 pt-2 max-[800px]:gap-x-3 max-[800px]:gap-y-2 max-[800px]:pb-3 max-[480px]:grid-cols-1 max-[480px]:static';
   const HEADING_CLASSES =
     'flex min-w-0 items-center gap-6 max-[800px]:flex-wrap max-[800px]:gap-x-4 max-[800px]:gap-y-1 max-[480px]:block';
   const TITLE_CLASSES =
-    'm-0 text-[length:1.3rem] font-semibold tracking-[-0.025em] max-[800px]:text-[length:1.1rem]';
+    'm-0 [overflow-wrap:anywhere] text-[length:1.3rem] font-semibold tracking-[-0.025em] max-[800px]:text-[length:1.1rem]';
   const BACK_CLASSES =
     'flex items-center gap-2 border-0 bg-transparent px-0 py-2 text-[length:0.82rem] text-[var(--text-muted)] hover:bg-transparent hover:text-[var(--text)] max-[800px]:text-[length:0.75rem]';
-  const ACTIONS_CLASSES = 'flex justify-end';
+  const ACTIONS_CLASSES = 'flex min-w-0 justify-end [overflow-wrap:anywhere]';
   const STATUS_CLASSES = 'col-span-full m-0 text-right text-[length:0.75rem]';
   const LAYOUT_CLASSES =
     'grid grid-cols-[210px_minmax(0,1fr)] gap-8 pt-7 max-[800px]:grid-cols-1 max-[800px]:gap-5 max-[800px]:pt-4';

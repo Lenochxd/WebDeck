@@ -31,7 +31,7 @@
 }
 
 /*
- * Semantic recipes composed through tailwind-rs @apply.
+ * Semantic recipes composed through WindRust @apply.
  * Keep selectors flat: cross-file class composition and nested CSS are unsupported.
  * The `ui-` prefix is reserved for recipes and ignored by source utility extraction.
  */
@@ -416,6 +416,31 @@ progress {
 /* Pairing and approval flows. */
 .pairing-heading {
   @apply flex items-center justify-between gap-3;
+}
+
+.remote-access .base-switch {
+  @apply flex min-h-11 cursor-pointer flex-row-reverse items-center justify-between gap-4 text-[var(--text)];
+}
+
+.remote-access .base-switch__input {
+  @apply m-0 h-6 w-11 shrink-0 cursor-pointer appearance-none rounded-full border border-solid border-[var(--border)] bg-[var(--canvas)] p-[3px];
+}
+
+.remote-access .base-switch__input::before {
+  content: '';
+  @apply block h-4 w-4 rounded-full bg-[var(--text-muted)];
+}
+
+.remote-access .base-switch__input:checked {
+  @apply border-[var(--accent)] bg-[var(--accent-surface)];
+}
+
+.remote-access .base-switch__input:checked::before {
+  @apply translate-x-5 bg-[var(--text)];
+}
+
+.remote-access .base-switch__track {
+  display: none;
 }
 
 .pairing {

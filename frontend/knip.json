@@ -3,6 +3,7 @@
     "e2e/acceptance/*.spec.ts",
     "e2e/acceptance/server.mjs",
     "../tools/validation/*.mjs",
+    "tools/*.mjs",
     "locales/*.ts"
   ],
   "project": [

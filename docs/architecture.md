@@ -38,7 +38,7 @@ above the recursive `Fields` fallback. `schema.ts` owns schema interpretation;
 providing endpoint functions. Generated contracts live in `lib/contracts.ts`.
 
 `Modal` and the shared `modal` action use native dialogs with explicit Tab cycling
-and focus restoration. Styling is compiled by the Rust utility pipeline: design tokens and semantic
+and focus restoration. WindRust compiles the shared stylesheet. Design tokens and semantic
 recipes live in `frontend/src/styles/recipes.css`, while `styles/base.css` and
 `features/settings/settings.css` are post-processed native-normalization inputs.
 The application imports only the generated stylesheet; Vite emits `frontend/dist`. Both server and client contracts come from `contracts/v2.schema.json`.
@@ -47,7 +47,17 @@ fallback/interpolation, and per-application reactive translation context.
 
 `Session`, `Navigation`, `DeckInteractions`, `Execution`, and `ButtonDraft` own
 loading, hashes, gestures, outcomes, and staged edits respectively. `App.svelte`
-composes these owners. Remaining plan work is tracked in the
+composes these owners and imports settings and the button editor when opened.
+
+The remote-device screens are Vue components compiled by Vize. `RemoteAccess.svelte`
+loads `features/pairing/remote.ts` only when pairing or requesting permissions.
+The adapter updates a shallow Vue ref in place so permission and language changes
+preserve form state. It unmounts Vue when the screen closes. `useApproval` owns
+the active claim, retry timer and abort signals. `Session` and the existing HTTP
+client retain ownership of the device token and boot sequence. Host approvals
+remain in `PairingApprovals.svelte`.
+
+Remaining plan work is tracked in the
 [implementation progress](improvement-progress.md).
 
 
